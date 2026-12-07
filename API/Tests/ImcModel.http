@@ -1,0 +1,12 @@
+### teste do cadastro
+POST http://localhost:5217/api/imc/cadastrar
+Content-Type: application/json
+
+{
+  "nome": "Ana Souza",
+  "altura": 1.70,
+  "peso": 65
+}
+
+###listar tudo
+GET http://localhost:5217/api/imc/listar
