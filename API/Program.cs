@@ -7,7 +7,19 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDataContext>();
 
+builder.Services.AddCors(options =>
+{
+   options.AddPolicy("AcessoTotal", policy=>
+   {
+       policy.AllowAnyOrigin()
+       .AllowAnyHeader()
+       .AllowAnyMethod();
+   }) ;
+});
+
 var app = builder.Build();
+
+app.UseCors("AcessoTotal");
 
 app.MapPost("/api/imc/cadastrar",
     ([FromServices] AppDataContext ctx,
@@ -52,9 +64,20 @@ app.MapGet("/api/imc/listar",
     });
 
 app.MapGet("/api/imc/listarporstatus/{classificacao}", 
-([FromServices] AppDataContext ctx) =>
+([FromServices] AppDataContext ctx,
+[FromRoute] string classificacao) =>
 {
-    //implementacao
+    var listaStatus = ctx.ImcModel
+            .Where(ImcModel => ImcModel.Classificacao == classificacao)
+            .ToList();
+
+    if(listaStatus is null)
+    {
+        return Results.NotFound();
+    }
+
+    return Results.Ok(listaStatus);
+
 });
 
 app.MapPut("/api/imc/alterar/{id}", 
@@ -69,7 +92,7 @@ app.MapPut("/api/imc/alterar/{id}",
         }
 
         var novoImc = request.Peso / (request.Altura * request.Altura);
-        var Classificacao = string.Empty;
+        var classificacao = string.Empty;
         if(novoImc < 18.5){
             classificacao = "Magreza";
         }else if(novoImc < 25){
@@ -86,7 +109,7 @@ app.MapPut("/api/imc/alterar/{id}",
         perfil.Altura = request.Altura;
         perfil.Peso = request.Peso;
         perfil.Imc = novoImc;
-        perfil.Classificacao = Classificacao;
+        perfil.Classificacao = classificacao;
 
         ctx.SaveChanges();
 

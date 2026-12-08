@@ -4,9 +4,21 @@ Content-Type: application/json
 
 {
   "nome": "Ana Souza",
-  "altura": 1.70,
+  "altura": 2.0,
   "peso": 65
 }
 
 ###listar tudo
 GET http://localhost:5217/api/imc/listar
+
+###alterar o peso e altura
+PUT http://localhost:5217/api/imc/alterar/2
+Content-Type: application/json
+
+{
+  "Altura": 1.80,
+  "Peso": 60
+}
+
+###listar por classificacao
+GET http://localhost:5217/api/imc/listarporstatus/Magreza
